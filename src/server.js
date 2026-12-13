@@ -140,8 +140,23 @@ app.get('/api/valuate', valuateLimiter, requireAuth, valuatePreviewHandler);
 app.post('/api/tapes/:id/valuate', valuateLimiter, requireAuth, valuateTapeHandler);
 
 // ── Lookup endpoints ───────────────────────────────────────────────────────────
-app.get('/api/lookup/barcode/:code', defaultLimiter, requireAuth, barcodeLookupHandler);
-app.get('/api/lookup', defaultLimiter, requireAuth, titleLookupHandler);
+// Each lookup can spend the server's OMDB/TMDB keys and Ollama compute, so it gets a
+// tighter budget than other routes, counted per signed-in user (per IP in open mode).
+const lookupLimiter = rateLimit({
+  windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false,
+  // ipKeyGenerator (express-rate-limit >= 8) takes the IP string, not req; it is absent in 7.x.
+  keyGenerator: req => req.user?.sub || rateLimit.ipKeyGenerator?.(req.ip) || req.ip,
+  handler: (req, res, _next, options) => {
+    const retryAfter = Math.max(1, Math.ceil((req.rateLimit?.resetTime ? req.rateLimit.resetTime - Date.now() : options.windowMs) / 1000));
+    res.set('Retry-After', String(retryAfter));
+    res.status(options.statusCode).json({
+      error: 'rate_limited', retryAfter,
+      message: `Too many lookups, try again in ${retryAfter}s`,
+    });
+  },
+});
+app.get('/api/lookup/barcode/:code', defaultLimiter, requireAuth, lookupLimiter, barcodeLookupHandler);
+app.get('/api/lookup', defaultLimiter, requireAuth, lookupLimiter, titleLookupHandler);
 
 // ── Wikimedia Commons artwork search ─────────────────────────────────────────
 app.get('/api/artwork/search', defaultLimiter, requireAuth, artworkSearchHandler);
