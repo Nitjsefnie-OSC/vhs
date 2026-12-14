@@ -1,5 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/vhs](https://github.com/nitsuah/vhs/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-13 by [the nightly journey run](https://github.com/nitsuah/vhs/actions/runs/49083362800).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/vhs](https://github.com/nitsuah/vhs/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-14 by [the nightly journey run](https://github.com/nitsuah/vhs/actions/runs/49238835152).
 
 No open bot issues. 🎉
