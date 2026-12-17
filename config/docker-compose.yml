@@ -13,6 +13,14 @@ services:
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${APP_PORT:-8082}:8080"
       - "${BIND_ADDR:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+    environment:
+      # Only the tunnel's cloudflared (fixed address below) may set X-Forwarded-For.
+      - TRUST_PROXY=${TRUST_PROXY:-172.31.250.2}
+    networks:
+      default:
+      tunnel:
+        # Static too, so Docker can never hand web the address reserved for cloudflared.
+        ipv4_address: 172.31.250.3
     volumes:
       - certs:/app/certs
     depends_on:
@@ -90,6 +98,9 @@ services:
     image: cloudflare/cloudflared:latest
     profiles: [tunnel]
     command: tunnel --no-autoupdate --url http://web:8080
+    networks:
+      tunnel:
+        ipv4_address: 172.31.250.2
     depends_on:
       - web
     restart: unless-stopped
@@ -107,6 +118,15 @@ services:
       ollama:
         condition: service_healthy
     restart: "no"
+
+networks:
+  # Holds only web and cloudflared, so 172.31.250.2 can only ever be the tunnel.
+  tunnel:
+    ipam:
+      config:
+        - subnet: 172.31.250.0/29
+          # Dynamic allocation (if anything else ever joins) only from .4-.7, never .2/.3.
+          ip_range: 172.31.250.4/30
 
 volumes:
   ollama_models:

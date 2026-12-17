@@ -31,6 +31,7 @@ const {
 const { valuatePreviewHandler, valuateTapeHandler } = require('./modules/routes/valuate');
 const { trailerHandler } = require('./modules/routes/trailer');
 const { streamingHandler } = require('./modules/routes/streaming');
+const { createPublicMetaLimiter } = require('./modules/routes/public-meta');
 const { reviewCreateHandler, reviewPendingHandler, reviewDeleteHandler } = require('./modules/routes/review');
 const {
   jobStatusHandler, jobInflightHandler, jobRetryFailedHandler, jobRetryHandler, jobGetHandler, jobDeleteHandler,
@@ -49,6 +50,8 @@ const { startServer } = require('./modules/boot');
 // ── App setup ──────────────────────────────────────────────────────────────────
 // nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage — auth cookie vhs_token is SameSite-restricted (see CSRF notes below)
 const app = express();
+// X-Forwarded-For only from listed proxies (TRUST_PROXY); see applyTrustProxy.
+require('./modules/routes/public-meta').applyTrustProxy(app, process.env.TRUST_PROXY);
 // vhs#203: on every response, Express-served or forwarded by the Worker. Hosted static files get the same pair from public/_headers.
 app.use((req, res, next) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
@@ -166,10 +169,13 @@ app.get('/api/artwork/search', defaultLimiter, requireAuth, artworkSearchHandler
 app.post('/api/fill/proposals', defaultLimiter, requireAuth, fillProposalsHandler);
 
 // ── YouTube trailer search ─────────────────────────────────────────────────────
-app.get('/api/trailer', defaultLimiter, trailerHandler);
+// Both stay public (read-only and shared views need them) but each call can trigger
+// upstream scraping, so they get a stricter per-IP budget than the default and a
+// server-side cache (see routes/public-meta.js). They take only a public title.
+app.get('/api/trailer', defaultLimiter, createPublicMetaLimiter(30, 'trailer'), trailerHandler);
 
 // ── Streaming options search ───────────────────────────────────────────────────
-app.get('/api/streaming', defaultLimiter, streamingHandler);
+app.get('/api/streaming', defaultLimiter, createPublicMetaLimiter(10, 'streaming'), streamingHandler);
 
 // ── Rate limiter for job creation ───────────────────────────────────────────
 const jobsCreateLimiter = rateLimit({
