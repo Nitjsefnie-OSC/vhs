@@ -5,6 +5,7 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
+- Refactor (no behaviour change): move the fill-proposal rendering and handlers out of `public/js/review.js` into `public/js/modules/fill-proposals.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 - Refactor (no behaviour change): move the pure barcode image helpers out of `public/js/camera.js` into `public/js/modules/barcode-image.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 
 - Revert the review.js and camera.js module splits (#329, #330); they broke the Fill Review UI and Visual docs runs on main. The splits return once those suites pass.
