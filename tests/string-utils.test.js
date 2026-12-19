@@ -56,4 +56,22 @@ describe('normalizeTitleForLookup', () => {
   ])('normalizes %p to %p', (input, expected) => {
     expect(normalizeTitleForLookup(input)).toBe(expected);
   });
+
+  it.each([
+    'Rocky 4 Victory',
+    'Die Hard 3 Vengeance',
+    'Friends Season 3 Vol 1',
+    'Toy Story 2 Video',
+    'Hitchcock 3 Vertigo',
+  ])('keeps a number followed by a word starting with v in %p', (input) => {
+    expect(normalizeTitleForLookup(input)).toBe(input.toLowerCase());
+  });
+
+  it.each([
+    ['1234567890VG2.0', ''],
+    ['Aliens 1234567890VG2.0', 'aliens'],
+    ['Aliens 2 version 2.0', 'aliens'],
+  ])('strips the version marker from %p', (input, expected) => {
+    expect(normalizeTitleForLookup(input)).toBe(expected);
+  });
 });

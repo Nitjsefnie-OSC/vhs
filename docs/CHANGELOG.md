@@ -5,6 +5,7 @@
 All notable changes to this project are documented here.
 
 ## [Unreleased]
+- Fix: titles with a number followed by a word starting with "v", such as "Rocky 4 Victory", no longer lose the number and the "v" before the OMDb/TMDb lookup, and a "version 2.0" marker is stripped whole instead of leaving "sion 2.0".
 - Refactor (no behaviour change): move the fill-proposal rendering and handlers out of `public/js/review.js` into `public/js/modules/fill-proposals.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 - Refactor (no behaviour change): move the pure barcode image helpers out of `public/js/camera.js` into `public/js/modules/barcode-image.js` (lines moved unchanged); the Fill Review UI and journey suites pass locally on the split (refs #279).
 
