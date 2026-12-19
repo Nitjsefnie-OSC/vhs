@@ -73,6 +73,8 @@ describe('normalizeTitleForLookup', () => {
     ['Aliens 1234567890VG2.0', 'aliens'],
     ['Aliens 2 version 2.0', 'aliens'],
     ['Aliens 2 vg2.0 Returns', 'aliens returns'],
+    ['Aliens 2 v2', 'aliens'],
+    ['Aliens 2 ver 2.0', 'aliens'],
   ])('strips the version marker from %p', (input, expected) => {
     expect(normalizeTitleForLookup(input)).toBe(expected);
   });
