@@ -63,6 +63,7 @@ describe('normalizeTitleForLookup', () => {
     'Friends Season 3 Vol 1',
     'Toy Story 2 Video',
     'Hitchcock 3 Vertigo',
+    'Blade 2 Vampire',
   ])('keeps a number followed by a word starting with v in %p', (input) => {
     expect(normalizeTitleForLookup(input)).toBe(input.toLowerCase());
   });
@@ -71,6 +72,7 @@ describe('normalizeTitleForLookup', () => {
     ['1234567890VG2.0', ''],
     ['Aliens 1234567890VG2.0', 'aliens'],
     ['Aliens 2 version 2.0', 'aliens'],
+    ['Aliens 2 vg2.0 Returns', 'aliens returns'],
   ])('strips the version marker from %p', (input, expected) => {
     expect(normalizeTitleForLookup(input)).toBe(expected);
   });
